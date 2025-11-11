@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Introduction to wstdiff</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to wstdiff</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(wstdiff)</span></code></pre></div>
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>The <code>wstdiff</code> package implements the Welch-Satterthwaite
+approximation for differences of non-standardized t-distributed random
+variables.</p>
+</div>
+<div id="background" class="section level2">
+<h2>Background</h2>
+<p>While the classical Welch-Satterthwaite approximation handles
+combinations of sample variances, this package extends the framework to
+t-distribution differences, which arise in:</p>
+<ul>
+<li>Bayesian inference with t-distributed priors</li>
+<li>Robust statistical modeling</li>
+<li>Uncertainty quantification with heavy-tailed data</li>
+</ul>
+</div>
+<div id="univariate-example" class="section level2">
+<h2>Univariate Example</h2>
+<p>Consider two independent t-distributed variables with different
+parameters:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># X1 ~ t(mu=0, sigma=1, nu=10)</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co"># X2 ~ t(mu=0, sigma=1.5, nu=15)</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">ws_tdiff_univariate</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">mu1 =</span> <span class="dv">0</span>, <span class="at">sigma1 =</span> <span class="dv">1</span>, <span class="at">nu1 =</span> <span class="dv">10</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">mu2 =</span> <span class="dv">0</span>, <span class="at">sigma2 =</span> <span class="fl">1.5</span>, <span class="at">nu2 =</span> <span class="dv">15</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">print</span>(result)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; Welch-Satterthwaite Approximation (Univariate)</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; ==============================================</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; Location (mu1 - mu2): 0.0000</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; Effective scale (sigma*): 1.9612</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; Effective df (nu*): 16.9421</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co"># The difference Z = X1 - X2 is approximately:</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co"># Z ~ t(mu_diff, sigma_star^2, nu_star)</span></span></code></pre></div>
+</div>
+<div id="using-distribution-functions" class="section level2">
+<h2>Using Distribution Functions</h2>
+<p>Once we have the approximation, we can compute probabilities and
+quantiles:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Probability that difference is negative</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>p_negative <span class="ot">&lt;-</span> <span class="fu">ptdiff</span>(<span class="dv">0</span>, result)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">&quot;P(X1 - X2 &lt; 0) =&quot;</span>, <span class="fu">round</span>(p_negative, <span class="dv">4</span>)))</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;P(X1 - X2 &lt; 0) = 0.5&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co"># 95% confidence interval for the difference</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>ci_95 <span class="ot">&lt;-</span> <span class="fu">qtdiff</span>(<span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>), result)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">&quot;95% CI:&quot;</span>, <span class="fu">round</span>(ci_95[<span class="dv">1</span>], <span class="dv">3</span>), <span class="st">&quot;to&quot;</span>, <span class="fu">round</span>(ci_95[<span class="dv">2</span>], <span class="dv">3</span>)))</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;95% CI: -4.139 to 4.139&quot;</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co"># Generate random samples</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>samples <span class="ot">&lt;-</span> <span class="fu">rtdiff</span>(<span class="dv">1000</span>, result)</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="fu">hist</span>(samples, <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">main =</span> <span class="st">&quot;Simulated Difference Distribution&quot;</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;X1 - X2&quot;</span>, <span class="at">probability =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co"># Overlay theoretical density</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>x_seq <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fu">min</span>(samples), <span class="fu">max</span>(samples), <span class="at">length.out =</span> <span class="dv">100</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="fu">lines</span>(x_seq, <span class="fu">dtdiff</span>(x_seq, result), <span class="at">col =</span> <span class="st">&quot;red&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="multivariate-example" class="section level2">
+<h2>Multivariate Example</h2>
+<p>For multiple independent components:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>result_multi <span class="ot">&lt;-</span> <span class="fu">ws_tdiff_multivariate_independent</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">mu1 =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">sigma1 =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">1.5</span>, <span class="dv">2</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">nu1 =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">12</span>, <span class="dv">15</span>),</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">mu2 =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">sigma2 =</span> <span class="fu">c</span>(<span class="fl">1.2</span>, <span class="dv">1</span>, <span class="fl">1.8</span>),</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">nu2 =</span> <span class="fu">c</span>(<span class="dv">15</span>, <span class="dv">20</span>, <span class="dv">25</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>)</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="fu">print</span>(result_multi)</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; Welch-Satterthwaite Approximation (Multivariate Independent)</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; =============================================================</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; Location difference:</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; [1] 0 1 2</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt; Effective scale:</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt; [1] 1.706323 1.952207 2.852564</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; Effective df:</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; [1] 16.57649 14.69487 26.20081</span></span></code></pre></div>
+</div>
+<div id="special-cases" class="section level2">
+<h2>Special Cases</h2>
+<p>The package handles special cases efficiently:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># When both distributions have identical parameters</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>result_equal <span class="ot">&lt;-</span> <span class="fu">ws_tdiff_equal_params</span>(<span class="at">mu =</span> <span class="dv">0</span>, <span class="at">sigma =</span> <span class="dv">1</span>, <span class="at">nu =</span> <span class="dv">10</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">print</span>(result_equal)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; Welch-Satterthwaite Approximation (Univariate)</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; ==============================================</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; Location (mu1 - mu2): 0.0000</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; Effective scale (sigma*): 1.5811</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; Effective df (nu*): 12.0000</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co"># Verify: nu_star should be 2*(nu - 4) = 12</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="fu">stopifnot</span>(result_equal<span class="sc">$</span>nu_star <span class="sc">==</span> <span class="dv">12</span>)</span></code></pre></div>
+</div>
+<div id="approximation-quality" class="section level2">
+<h2>Approximation Quality</h2>
+<p>The approximation quality depends on:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Degrees of freedom</strong>: Higher values give better
+approximations</li>
+<li><strong>Parameter similarity</strong>: More similar parameters
+improve accuracy</li>
+<li><strong>Dimension</strong>: In multivariate cases, using a single
+nu* may be less accurate</li>
+</ol>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Low degrees of freedom - use with caution</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>result_low_df <span class="ot">&lt;-</span> <span class="fu">ws_tdiff_univariate</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">6</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">&quot;Warning: nu_star =&quot;</span>, <span class="fu">round</span>(result_low_df<span class="sc">$</span>nu_star, <span class="dv">2</span>)))</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Warning: nu_star = 2.57&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co"># High degrees of freedom - excellent approximation</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>result_high_df <span class="ot">&lt;-</span> <span class="fu">ws_tdiff_univariate</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">100</span>, <span class="dv">0</span>, <span class="fl">1.5</span>, <span class="dv">150</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">&quot;Good: nu_star =&quot;</span>, <span class="fu">round</span>(result_high_df<span class="sc">$</span>nu_star, <span class="dv">2</span>)))</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Good: nu_star = 234.49&quot;</span></span></code></pre></div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Yamaguchi, Y., Homma, G., Maruo, K., &amp; Takeda, K.
+Welch-Satterthwaite Approximation for Difference of Non-Standardized
+t-Distributed Variables. (unpublished).</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
